@@ -1,0 +1,6 @@
+{
+  "name": "UniPulse — University Event Management System",
+  "description": "Institutional campus event lifecycle, society coordination, venue booking, attendance verification, and role-based administration platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

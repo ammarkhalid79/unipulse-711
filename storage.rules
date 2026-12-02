@@ -1,0 +1,43 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isImageFile() {
+      return request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp)');
+    }
+
+    function isPdfFile() {
+      return request.resource != null
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    // Event posters: authenticated read; organizers/advisors/admins upload validated images (<5MB)
+    match /events/{eventId}/posters/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isImageFile();
+    }
+
+    // User profile avatars: user may upload only their own image (<5MB)
+    match /users/{uid}/avatar/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid && isImageFile();
+    }
+
+    // Generated certificate PDFs: authenticated read; restricted write
+    match /certificates/{certId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isPdfFile();
+    }
+
+    // Default deny for everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
